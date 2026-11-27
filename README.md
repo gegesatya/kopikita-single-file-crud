@@ -1,0 +1,20 @@
+# KopiKita — Single-File CRUD dari Nol (Sneat & Blade Components)
+
+Project contoh pembelajaran **Pemrograman Berbasis Framework** untuk membangun **Single-File Modal CRUD** secara runtun dari instalasi awal Laravel hingga fitur berjalan penuh pada studi kasus manajemen kafe (**Cabang Outlet** & **Daftar Menu**).
+
+## Fitur Utama
+- **Template Sneat Bootstrap 5** terintegrasi di `resources/views/layouts/`.
+- **9 Komponen Blade Inti**: `alert`, `button`, `input`, `select`, `textarea`, `table`, `modal`, `form-modal`, `delete-modal`.
+- **1 Modal Dinamis per Modul**: form Tambah dan Edit cukup ditulis **satu kali** di `index.blade.php`.
+- **Validasi Murni Server-Side Laravel** via `fetch` (HTTP 422 JSON) tanpa menutup modal dan tanpa balon validasi HTML5.
+- **2 Modul Berelasi**: Cabang Outlet (`outlets`) dan Daftar Menu (`menus`) lengkap dengan pencarian, filter ganda, dan modal Detail.
+
+## Cara Menjalankan
+1. Salin `.env.example` menjadi `.env`, sesuaikan konfigurasi MySQL (`DB_DATABASE=single_file_crud`), lalu jalankan:
+   ```bash
+   composer install
+   php artisan key:generate
+   php artisan migrate --seed
+   php artisan serve
+   ```
+2. Buka `http://127.0.0.1:8000` di browser.

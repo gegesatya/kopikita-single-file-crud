@@ -1,0 +1,50 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Menu;
+use App\Models\Outlet;
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $outletsData = [
+            ['code' => 'KPK-MDN-01', 'name' => 'KopiKita Cabang Kampus', 'city' => 'Deli Serdang', 'phone' => '0812-6500-1010', 'address' => 'Jl. Sei Sikambing Area Kampus, Percut Sei Tuan'],
+            ['code' => 'KPK-MDN-02', 'name' => 'KopiKita Merdeka Walk', 'city' => 'Medan', 'phone' => '0812-6500-2020', 'address' => 'Jl. Balai Kota No. 12, Kesawan, Medan Barat'],
+            ['code' => 'KPK-MDN-03', 'name' => 'KopiKita Ringroad', 'city' => 'Medan', 'phone' => '0812-6500-3030', 'address' => 'Jl. Gagak Hitam No. 88, Medan Sunggal'],
+            ['code' => 'KPK-BIN-01', 'name' => 'KopiKita Sudirman Binjai', 'city' => 'Binjai', 'phone' => '0812-6500-4040', 'address' => 'Jl. Jend. Sudirman No. 45, Binjai Kota'],
+        ];
+
+        $outlets = collect($outletsData)->map(fn ($item) => Outlet::firstOrCreate(
+            ['code' => $item['code']],
+            $item
+        ));
+
+        $menusData = [
+            ['code' => 'MNU-001', 'name' => 'Es Kopi Susu Gula Aren', 'type' => 'Signature Coffee', 'price' => 22000, 'stock' => 45, 'out' => 0, 'description' => 'Perpaduan espresso house blend dengan susu segar dan gula aren organik.'],
+            ['code' => 'MNU-002', 'name' => 'Salted Caramel Macchiato', 'type' => 'Signature Coffee', 'price' => 28000, 'stock' => 20, 'out' => 0, 'description' => 'Espresso lembut dengan sirup karamel gurih dan foam susu creamy.'],
+            ['code' => 'MNU-003', 'name' => 'V60 Arabika Gayo Wine', 'type' => 'Manual Brew', 'price' => 30000, 'stock' => 15, 'out' => 1, 'description' => 'Seduhan manual biji kopi tunggal Aceh Gayo dengan aroma fruity khas.'],
+            ['code' => 'MNU-004', 'name' => 'Matcha Oatmilk Latte', 'type' => 'Non-Coffee', 'price' => 29000, 'stock' => 4, 'out' => 1, 'description' => 'Bubuk pure matcha Uji Jepang yang dikocok dengan susu gandum panggang.'],
+            ['code' => 'MNU-005', 'name' => 'Butter Croissant Almond', 'type' => 'Pastry & Snack', 'price' => 25000, 'stock' => 18, 'out' => 0, 'description' => 'Pastry berlapis renyah dengan isian krim almond manis panggang.'],
+            ['code' => 'MNU-006', 'name' => 'Truffle French Fries', 'type' => 'Pastry & Snack', 'price' => 24000, 'stock' => 0, 'out' => 2, 'description' => 'Kentang goreng renyah dengan taburan keju parmesan dan minyak truffle.'],
+            ['code' => 'MNU-007', 'name' => 'Rice Bowl Chicken Sambal Matah', 'type' => 'Main Course', 'price' => 32000, 'stock' => 25, 'out' => 2, 'description' => 'Nasi hangat dengan ayam crispy potong dadu, telur mata sapi, dan sambal matah segar.'],
+            ['code' => 'MNU-008', 'name' => 'Lychee Ice Tea Yakult', 'type' => 'Non-Coffee', 'price' => 23000, 'stock' => 30, 'out' => 3, 'description' => 'Teh melati dingin segar berpadu Yakult dan buah leci utuh.'],
+        ];
+
+        foreach ($menusData as $m) {
+            Menu::firstOrCreate(
+                ['code' => $m['code']],
+                [
+                    'outlet_id'   => $outlets[$m['out']]->id,
+                    'name'        => $m['name'],
+                    'type'        => $m['type'],
+                    'price'       => $m['price'],
+                    'stock'       => $m['stock'],
+                    'description' => $m['description'],
+                ]
+            );
+        }
+    }
+}
