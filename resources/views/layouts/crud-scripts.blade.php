@@ -28,6 +28,7 @@
         const modalEl = document.querySelector(openBtn.dataset.crudOpen);
         const form = modalEl.querySelector('form.crud-form');
         const method = (openBtn.dataset.method || 'POST').toUpperCase();
+        const mode = (method === 'POST') ? 'create' : 'edit';
         const values = openBtn.dataset.values ? JSON.parse(openBtn.dataset.values) : {};
 
         form.reset();
@@ -37,6 +38,10 @@
         const methodInput = form.querySelector('input[name="_method"]');
         methodInput.value = method;
         methodInput.disabled = (method === 'POST');
+
+        form.querySelectorAll('[data-mode-only]').forEach(function (el) {
+          el.classList.toggle('d-none', el.dataset.modeOnly !== mode);
+        });
 
         modalEl.querySelector('.modal-title').textContent = openBtn.dataset.title || '';
         const label = modalEl.querySelector('.crud-submit-label');
@@ -132,10 +137,14 @@
       });
     });
 
-    // 4. Buka modal otomatis jika ada query ?create=1 atau ?detail=ID dari Dashboard
+    // 4. Buka modal otomatis jika ada query ?create=1, ?edit=ID, atau ?detail=ID
     const params = new URLSearchParams(window.location.search);
     if (params.has('create')) {
       const btn = document.querySelector('[data-crud-open][data-method="POST"]');
+      if (btn) btn.click();
+      window.history.replaceState({}, '', window.location.pathname);
+    } else if (params.has('edit')) {
+      const btn = document.querySelector('[data-crud-open][data-action$="/' + params.get('edit') + '"]');
       if (btn) btn.click();
       window.history.replaceState({}, '', window.location.pathname);
     } else if (params.has('detail')) {

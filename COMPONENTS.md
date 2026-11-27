@@ -1,6 +1,6 @@
 # Panduan Penggunaan Komponen & Boilerplate Modul Baru (KopiKita)
 
-Project ini dirancang sebagai **boilerplate Single-File CRUD** di atas template **Sneat Bootstrap 5**. Seluruh komponen di `resources/views/components/` dan script pengendali di `resources/views/layouts/crud-scripts.blade.php` bersifat umum sehingga dapat langsung dipakai ulang untuk menambahkan modul baru tanpa membuat file `create.blade.php`, `edit.blade.php`, maupun `show.blade.php`.
+Project ini dirancang sebagai **boilerplate Single-File CRUD** lengkap dengan **Autentikasi & Manajemen Pengguna** di atas template **Sneat Bootstrap 5**. Seluruh komponen di `resources/views/components/` dan script pengendali di `resources/views/layouts/crud-scripts.blade.php` bersifat umum sehingga dapat langsung dipakai ulang untuk menambahkan modul baru tanpa membuat file `create.blade.php`, `edit.blade.php`, maupun `show.blade.php`.
 
 ---
 
@@ -25,9 +25,10 @@ Project ini dirancang sebagai **boilerplate Single-File CRUD** di atas template 
 ### A. Komponen Form (`<x-input>`, `<x-select>`, `<x-textarea>`, `<x-button>`)
 
 ```blade
-{{-- Input teks / angka / email / tanggal --}}
+{{-- Input teks / angka / email / kata sandi --}}
 <x-input name="code" label="Kode Menu" placeholder="Contoh: MNU-001" required />
 <x-input name="price" label="Harga Jual (Rp)" type="number" required help="Masukkan angka tanpa titik." />
+<x-input name="password" label="Kata Sandi" type="password" placeholder="Minimal 6 karakter" />
 
 {{-- Select dari koleksi Model Eloquent (otomatis membaca properti id & name) --}}
 <x-select name="outlet_id" label="Cabang Outlet" :options="$outlets" placeholder="-- Pilih Cabang --" required />
@@ -46,7 +47,7 @@ Project ini dirancang sebagai **boilerplate Single-File CRUD** di atas template 
 | Komponen | Props & Nilai Default |
 | :--- | :--- |
 | `<x-input>` | `name`, `label` (`null`), `type` (`'text'`), `value` (`''`), `required` (`false`), `help` (`null`) + atribut HTML lain (`placeholder`, `min`, dll.) |
-| `<x-select>` | `name`, `label` (`null`), `:options` (`[]` — koleksi Model atau array `key => label`), `selected` (`''`), `placeholder` (`'-- Pilih --'`), `required` (`false`), `help` (`null`) |
+| `<x-select>` | `name`, `label` (`null`), `:options` (`[]` — koleksi Model atau array `key => label`), `selected` (`''`), `placeholder` (`'-- Pilih Salah Satu --'`), `required` (`false`), `help` (`null`) |
 | `<x-textarea>` | `name`, `label` (`null`), `rows` (`3`), `value` (`''`), `required` (`false`), `help` (`null`) + atribut HTML lain (`placeholder`, dll.) |
 | `<x-button>` | `type` (`'submit'`), `variant` (`'primary'`), `icon` (`null`, mis. `'bx-plus'`), `size` (`null`, mis. `'sm'`) |
 
@@ -77,7 +78,7 @@ Project ini dirancang sebagai **boilerplate Single-File CRUD** di atas template 
 
 | Komponen | Props & Nilai Default |
 | :--- | :--- |
-| `<x-alert>` | Tidak memerlukan props — otomatis membaca `session('success')` dan `session('error')` |
+| `<x-alert>` | `type` (`'success'`), `dismissible` (`true`), `icon` (`null`) |
 | `<x-table>` | `title` (`null`), `:headers` (`[]`), `:pagination` (`null`), `empty` (`'Belum ada data.'`) |
 
 ---
@@ -102,15 +103,15 @@ Project ini dirancang sebagai **boilerplate Single-File CRUD** di atas template 
 
 | Komponen | Props & Nilai Default |
 | :--- | :--- |
-| `<x-modal>` | `id`, `title` (`''`), `size` (`null` — `'sm'`, `'md'`, `'lg'`, `'xl'`) + named slot `$footer` opsional |
-| `<x-form-modal>` | `id`, `title` (`'Form Data'`), `size` (`null`), `submitLabel` (`'Simpan'`) |
+| `<x-modal>` | `id`, `title` (`'Konfirmasi'`), `size` (`null` — `'sm'`, `'md'`, `'lg'`, `'xl'`) + named slot `$footer` opsional |
+| `<x-form-modal>` | `id`, `size` (`null`) |
 | `<x-delete-modal>` | `id` (`'deleteModal'`), `title` (`'Konfirmasi Hapus'`) |
 
 ---
 
-## 2. Atribut Pengendali Tombol (`data-crud-*`)
+## 2. Atribut Pengendali Tombol (`data-crud-*`) & Helper Modal
 
-Script `resources/views/layouts/crud-scripts.blade.php` mengendalikan modal secara otomatis berdasarkan atribut `data-*` pada tombol pemicu:
+Script `resources/views/layouts/crud-scripts.blade.php` mengendalikan modal secara otomatis berdasarkan atribut `data-*`:
 
 ### Tombol Tambah & Tombol Edit (`data-crud-open`)
 | Atribut | Pada Tombol Tambah | Pada Tombol Edit |
@@ -128,13 +129,25 @@ Script `resources/views/layouts/crud-scripts.blade.php` mengendalikan modal seca
 | `data-crud-delete` | `"#deleteModal"` |
 | `data-action` | `"{{ route('items.destroy', $item) }}"` |
 | `data-name` | `"{{ $item->name }}"` *(ditampilkan tebal pada kalimat konfirmasi)* |
-| `data-note` | `"Catatan peringatan tambahan..."` *(opsional, misalnya info relasi ikut terhapus)* |
+| `data-note` | `"Catatan peringatan tambahan..."` *(opsional)* |
+
+### Elemen Khusus Mode Tertentu (`data-mode-only`) & Query URL
+- **`data-mode-only="edit"`** atau **`data-mode-only="create"`**: Letakkan pada elemen di dalam `<x-form-modal>` yang hanya boleh tampil pada mode tertentu. Contoh pada `users/index.blade.php`:
+  ```blade
+  <div class="alert alert-info py-2 my-3 d-none" data-mode-only="edit">
+    <small>Kosongkan kata sandi jika tidak ingin menggantinya.</small>
+  </div>
+  ```
+- **Pemicu Otomatis lewat URL**:
+  - `?create=1` — membuka modal Tambah secara otomatis (dipakai pada tombol pintasan di Dashboard).
+  - `?edit=ID` — membuka modal Edit untuk baris ber-ID tersebut (dipakai pada menu **Profil Saya** di Navbar).
+  - `?detail=ID` — membuka `#detailModal-ID` secara otomatis.
 
 ---
 
 ## 3. Boilerplate Menambah Modul Baru (Copy-Paste)
 
-Ikuti 4 langkah berikut setiap kali ingin menambahkan modul CRUD baru (contoh: modul **Barista**):
+Ikuti 4 langkah berikut setiap kali ingin menambahkan modul CRUD baru di dalam grup `auth` (contoh: modul **Barista**):
 
 ### Langkah 1 — Model & Migrasi
 ```bash
@@ -142,15 +155,19 @@ php artisan make:model Barista -m
 ```
 Isi `$fillable` dan relasi pada `app/Models/Barista.php`, lengkapi kolom migrasi, lalu jalankan `php artisan migrate`.
 
-### Langkah 2 — Daftarkan Route (`routes/web.php`)
+### Langkah 2 — Daftarkan Route di Dalam Middleware `auth` (`routes/web.php`)
 Tambahkan satu baris ke dalam `Route::resources`:
 ```php
-Route::resources([
-    'outlets'   => OutletController::class,
-    'suppliers' => SupplierController::class,
-    'menus'     => MenuController::class,
-    'baristas'  => BaristaController::class, // <-- modul baru
-], ['except' => ['create', 'edit', 'show']]);
+Route::middleware('auth')->group(function () {
+    // ...
+    Route::resources([
+        'outlets'   => OutletController::class,
+        'suppliers' => SupplierController::class,
+        'menus'     => MenuController::class,
+        'users'     => UserController::class,
+        'baristas'  => BaristaController::class, // <-- modul baru
+    ], ['except' => ['create', 'edit', 'show']]);
+});
 ```
 
 ### Langkah 3 — Boilerplate Controller (`app/Http/Controllers/BaristaController.php`)

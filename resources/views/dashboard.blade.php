@@ -9,9 +9,9 @@
       <div class="d-flex align-items-end row">
         <div class="col-sm-8">
           <div class="card-body">
-            <h5 class="card-title text-primary">Selamat Datang di KopiKita</h5>
+            <h5 class="card-title text-primary">Halo, {{ Auth::user()->name }}!</h5>
             <p class="mb-4">
-              Sistem manajemen <strong>Cabang Outlet</strong>, <strong>Pemasok Bahan</strong>, dan <strong>Menu Kafe</strong> berbasis <strong>Single-File CRUD</strong> dengan satu modal dinamis pada template <strong>Sneat</strong>.
+              Selamat datang di sistem manajemen <strong>Cabang Outlet</strong>, <strong>Pemasok Bahan</strong>, <strong>Menu Kafe</strong>, dan <strong>Pengguna</strong> berbasis <strong>Single-File CRUD</strong> pada template <strong>Sneat</strong>.
             </p>
             <div class="d-flex flex-wrap gap-2">
               <a href="{{ route('menus.index', ['create' => 1]) }}" class="btn btn-sm btn-primary">
@@ -37,7 +37,7 @@
 </div>
 
 <div class="row">
-  <div class="col-md-4 col-sm-6 mb-4">
+  <div class="col-lg-3 col-sm-6 mb-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex align-items-center justify-content-between mb-3">
@@ -46,13 +46,13 @@
           </div>
           <a href="{{ route('menus.index') }}" class="btn btn-xs btn-outline-primary">Kelola</a>
         </div>
-        <span class="fw-medium d-block mb-1 text-muted">Total Hidangan &amp; Minuman</span>
+        <span class="fw-medium d-block mb-1 text-muted">Hidangan &amp; Minuman</span>
         <h3 class="card-title mb-0">{{ $totalMenus }}</h3>
       </div>
     </div>
   </div>
 
-  <div class="col-md-4 col-sm-6 mb-4">
+  <div class="col-lg-3 col-sm-6 mb-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex align-items-center justify-content-between mb-3">
@@ -61,13 +61,13 @@
           </div>
           <a href="{{ route('outlets.index') }}" class="btn btn-xs btn-outline-success">Kelola</a>
         </div>
-        <span class="fw-medium d-block mb-1 text-muted">Total Cabang Outlet</span>
+        <span class="fw-medium d-block mb-1 text-muted">Cabang Outlet</span>
         <h3 class="card-title mb-0">{{ $totalOutlets }}</h3>
       </div>
     </div>
   </div>
 
-  <div class="col-md-4 col-sm-12 mb-4">
+  <div class="col-lg-3 col-sm-6 mb-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex align-items-center justify-content-between mb-3">
@@ -76,8 +76,23 @@
           </div>
           <a href="{{ route('suppliers.index') }}" class="btn btn-xs btn-outline-info">Kelola</a>
         </div>
-        <span class="fw-medium d-block mb-1 text-muted">Total Pemasok &amp; Roastery</span>
+        <span class="fw-medium d-block mb-1 text-muted">Pemasok Bahan</span>
         <h3 class="card-title mb-0">{{ $totalSuppliers }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-sm-6 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div class="avatar flex-shrink-0">
+            <span class="avatar-initial rounded bg-label-warning"><i class="bx bx-user fs-3"></i></span>
+          </div>
+          <a href="{{ route('users.index') }}" class="btn btn-xs btn-outline-warning">Kelola</a>
+        </div>
+        <span class="fw-medium d-block mb-1 text-muted">Pengguna Sistem</span>
+        <h3 class="card-title mb-0">{{ $totalUsers }}</h3>
       </div>
     </div>
   </div>

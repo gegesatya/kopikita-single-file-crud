@@ -5,12 +5,30 @@ namespace Database\Seeders;
 use App\Models\Menu;
 use App\Models\Outlet;
 use App\Models\Supplier;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        User::firstOrCreate(
+            ['email' => 'admin@kopikita.id'],
+            [
+                'name'     => 'Admin KopiKita',
+                'password' => Hash::make('password'),
+            ]
+        );
+
+        User::firstOrCreate(
+            ['email' => 'barista@kopikita.id'],
+            [
+                'name'     => 'Raka Pratama',
+                'password' => Hash::make('password'),
+            ]
+        );
+
         $outletsData = [
             ['code' => 'KPK-MDN-01', 'name' => 'KopiKita Cabang Kampus', 'city' => 'Deli Serdang', 'phone' => '0812-6500-1010', 'address' => 'Jl. Sei Sikambing Area Kampus, Percut Sei Tuan'],
             ['code' => 'KPK-MDN-02', 'name' => 'KopiKita Merdeka Walk', 'city' => 'Medan', 'phone' => '0812-6500-2020', 'address' => 'Jl. Balai Kota No. 12, Kesawan, Medan Barat'],

@@ -46,5 +46,16 @@
         <div class="text-truncate">Daftar Menu</div>
       </a>
     </li>
+
+    <li class="menu-header small text-uppercase">
+      <span class="menu-header-text">Sistem &amp; Akses</span>
+    </li>
+
+    <li class="menu-item {{ request()->is('users*') ? 'active' : '' }}">
+      <a href="{{ route('users.index') }}" class="menu-link">
+        <i class="menu-icon tf-icons bx bx-user"></i>
+        <div class="text-truncate">Manajemen Pengguna</div>
+      </a>
+    </li>
   </ul>
 </aside>

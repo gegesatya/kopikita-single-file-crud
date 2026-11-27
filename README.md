@@ -1,20 +1,22 @@
 # KopiKita — Single-File CRUD dari Nol (Sneat & Blade Components)
 
-Project pembelajaran **Pemrograman Berbasis Framework** untuk membangun **Single-File Modal CRUD** secara runtun dari instalasi awal Laravel hingga fitur berjalan penuh pada studi kasus manajemen kafe (**Cabang Outlet**, **Pemasok Bahan**, dan **Daftar Menu**).
+Project pembelajaran **Pemrograman Berbasis Framework** untuk membangun **Single-File Modal CRUD** lengkap dengan **Autentikasi** secara runtun dari instalasi awal Laravel hingga fitur berjalan penuh pada studi kasus manajemen kafe (**Cabang Outlet**, **Pemasok Bahan**, **Daftar Menu**, dan **Manajemen Pengguna**).
 
 Project ini juga siap digunakan langsung sebagai **boilerplate** untuk membangun aplikasi CRUD baru di atas template **Sneat Bootstrap 5**.
 
 ## Fitur Utama
-- **Template Sneat Bootstrap 5** terintegrasi rapi di `resources/views/layouts/`.
+- **Autentikasi Lengkap (Login, Logout, Proteksi Middleware `auth`/`guest`)** dengan halaman login bawaan **Sneat** (`page-auth.css`) dan fitur tampil/sembunyikan kata sandi.
+- **Template Sneat Bootstrap 5** terintegrasi rapi di `resources/views/layouts/` lengkap dengan *dropdown* profil pengguna di navbar.
 - **9 Komponen Blade Inti** (`resources/views/components/`):
   - Komponen UI & Form: `<x-alert>`, `<x-button>`, `<x-input>`, `<x-select>`, `<x-textarea>`, `<x-table>`
   - Komponen Modal CRUD: `<x-modal>`, `<x-form-modal>`, `<x-delete-modal>`
 - **1 Modal Dinamis per Modul**: form Tambah dan Edit cukup ditulis **satu kali** di `index.blade.php` tanpa perlu membuat file `create.blade.php`, `edit.blade.php`, atau `show.blade.php`.
 - **Validasi Murni Server-Side Laravel** via `fetch` (HTTP 422 JSON) — pesan error tampil per kolom di dalam modal tanpa menutup modal dan tanpa balon validasi bawaan browser (`novalidate`).
-- **3 Modul Berelasi**:
+- **4 Modul Siap Pakai**:
   - **Cabang Outlet** (`outlets`) — data cabang kafe
-  - **Pemasok Bahan** (`suppliers`) — data pemasok bahan baku
+  - **Pemasok Bahan** (`suppliers`) — data pemasok bahan baku & roastery
   - **Daftar Menu** (`menus`) — berelasi ke Outlet & Supplier, dilengkapi pencarian, filter ganda, dan modal Detail
+  - **Manajemen Pengguna** (`users`) — kelola akun login via modal (kata sandi opsional saat Edit, proteksi hapus akun sendiri)
 
 ---
 
@@ -51,7 +53,12 @@ Project ini juga siap digunakan langsung sebagai **boilerplate** untuk membangun
    php artisan serve
    ```
 
-5. Buka `http://127.0.0.1:8000` di browser.
+5. Buka `http://127.0.0.1:8000` di browser, lalu masuk menggunakan salah satu **akun default** berikut:
+
+   | Nama Pengguna | Email | Kata Sandi |
+   | :--- | :--- | :--- |
+   | **Admin KopiKita** | `admin@kopikita.id` | `password` |
+   | **Raka Pratama** | `barista@kopikita.id` | `password` |
 
 > **Catatan (Jika membangun dari Laravel kosong):** Aset template Sneat sudah tersedia di folder `public/assets` pada repo ini. Jika Anda membuat project baru dari nol, aset Sneat dapat dipasang manual dari ZIP atau diambil langsung dari GitHub:
 > ```powershell
