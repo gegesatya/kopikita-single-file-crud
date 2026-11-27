@@ -33,6 +33,13 @@
       </a>
     </li>
 
+    <li class="menu-item {{ request()->is('suppliers*') ? 'active' : '' }}">
+      <a href="{{ route('suppliers.index') }}" class="menu-link">
+        <i class="menu-icon tf-icons bx bx-package"></i>
+        <div class="text-truncate">Pemasok Bahan</div>
+      </a>
+    </li>
+
     <li class="menu-item {{ request()->is('menus*') ? 'active' : '' }}">
       <a href="{{ route('menus.index') }}" class="menu-link">
         <i class="menu-icon tf-icons bx bx-food-menu"></i>

@@ -17,6 +17,7 @@ class Menu extends Model
 
     protected $fillable = [
         'outlet_id',
+        'supplier_id',
         'code',
         'name',
         'type',
@@ -28,5 +29,10 @@ class Menu extends Model
     public function outlet(): BelongsTo
     {
         return $this->belongsTo(Outlet::class);
+    }
+
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
     }
 }

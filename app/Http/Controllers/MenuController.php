@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Menu;
 use App\Models\Outlet;
+use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -13,6 +14,7 @@ class MenuController extends Controller
     {
         return $request->validate([
             'outlet_id'   => 'required|exists:outlets,id',
+            'supplier_id' => 'required|exists:suppliers,id',
             'code'        => ['required', 'string', 'max:30', Rule::unique('menus', 'code')->ignore($menu?->id)],
             'name'        => 'required|string|max:255',
             'type'        => ['required', Rule::in(array_keys(Menu::TYPES))],
@@ -20,22 +22,24 @@ class MenuController extends Controller
             'stock'       => 'required|integer|min:0',
             'description' => 'nullable|string',
         ], [
-            'outlet_id.required' => 'Silakan pilih cabang outlet.',
-            'outlet_id.exists'   => 'Cabang outlet yang dipilih tidak valid.',
-            'code.required'      => 'Kode menu wajib diisi.',
-            'code.unique'        => 'Kode menu ini sudah dipakai pada hidangan lain.',
-            'name.required'      => 'Nama hidangan wajib diisi.',
-            'type.required'      => 'Silakan pilih jenis hidangan.',
-            'price.required'     => 'Harga jual wajib diisi.',
-            'price.min'          => 'Harga jual tidak boleh negatif.',
-            'stock.required'     => 'Stok porsi harian wajib diisi.',
-            'stock.min'          => 'Stok porsi tidak boleh negatif.',
+            'outlet_id.required'   => 'Silakan pilih cabang outlet.',
+            'outlet_id.exists'     => 'Cabang outlet yang dipilih tidak valid.',
+            'supplier_id.required' => 'Silakan pilih pemasok bahan utama.',
+            'supplier_id.exists'   => 'Pemasok bahan yang dipilih tidak valid.',
+            'code.required'        => 'Kode menu wajib diisi.',
+            'code.unique'          => 'Kode menu ini sudah dipakai pada hidangan lain.',
+            'name.required'        => 'Nama hidangan wajib diisi.',
+            'type.required'        => 'Silakan pilih jenis hidangan.',
+            'price.required'       => 'Harga jual wajib diisi.',
+            'price.min'            => 'Harga jual tidak boleh negatif.',
+            'stock.required'       => 'Stok porsi harian wajib diisi.',
+            'stock.min'            => 'Stok porsi tidak boleh negatif.',
         ]);
     }
 
     public function index(Request $request)
     {
-        $query = Menu::with('outlet')->latest();
+        $query = Menu::with(['outlet', 'supplier'])->latest();
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -53,11 +57,12 @@ class MenuController extends Controller
             $query->where('type', $request->input('type'));
         }
 
-        $menus   = $query->paginate(10)->withQueryString();
-        $outlets = Outlet::orderBy('name')->get();
-        $types   = Menu::TYPES;
+        $menus     = $query->paginate(10)->withQueryString();
+        $outlets   = Outlet::orderBy('name')->get();
+        $suppliers = Supplier::orderBy('name')->get();
+        $types     = Menu::TYPES;
 
-        return view('menus.index', compact('menus', 'outlets', 'types'));
+        return view('menus.index', compact('menus', 'outlets', 'suppliers', 'types'));
     }
 
     public function store(Request $request)

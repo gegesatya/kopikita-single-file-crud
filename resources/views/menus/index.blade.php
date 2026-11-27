@@ -71,7 +71,7 @@
 >
   @foreach($menus as $index => $menu)
     @php
-      $menuValues = json_encode($menu->only(['outlet_id', 'code', 'name', 'type', 'price', 'stock', 'description']));
+      $menuValues = json_encode($menu->only(['outlet_id', 'supplier_id', 'code', 'name', 'type', 'price', 'stock', 'description']));
     @endphp
     <tr>
       <td style="width: 50px;">{{ $menus->firstItem() + $index }}</td>
@@ -133,19 +133,25 @@
           </p>
 
           <div class="row g-3 mb-4">
-            <div class="col-sm-4">
+            <div class="col-sm-6">
               <div class="p-3 border rounded bg-light">
                 <span class="text-muted d-block small">Jenis Hidangan</span>
                 <span class="badge bg-label-primary fs-6">{{ $menu->type }}</span>
               </div>
             </div>
-            <div class="col-sm-4">
+            <div class="col-sm-6">
+              <div class="p-3 border rounded bg-light">
+                <span class="text-muted d-block small">Pemasok Bahan Utama</span>
+                <strong class="fs-6">{{ $menu->supplier->name }}</strong>
+              </div>
+            </div>
+            <div class="col-sm-6">
               <div class="p-3 border rounded bg-light">
                 <span class="text-muted d-block small">Harga Jual</span>
                 <strong class="text-primary fs-5">Rp {{ number_format($menu->price, 0, ',', '.') }}</strong>
               </div>
             </div>
-            <div class="col-sm-4">
+            <div class="col-sm-6">
               <div class="p-3 border rounded bg-light">
                 <span class="text-muted d-block small">Stok Harian</span>
                 <strong>{{ $menu->stock }} porsi</strong>
@@ -190,15 +196,18 @@
       <x-select name="outlet_id" label="Cabang Outlet" :options="$outlets" placeholder="-- Pilih Cabang --" required />
     </div>
     <div class="col-md-6">
-      <x-select name="type" label="Jenis Hidangan" :options="$types" placeholder="-- Pilih Jenis --" required />
+      <x-select name="supplier_id" label="Pemasok Bahan Utama" :options="$suppliers" placeholder="-- Pilih Pemasok --" required />
     </div>
   </div>
 
   <div class="row">
-    <div class="col-md-6">
+    <div class="col-md-4">
+      <x-select name="type" label="Jenis Hidangan" :options="$types" placeholder="-- Pilih Jenis --" required />
+    </div>
+    <div class="col-md-4">
       <x-input name="price" label="Harga Jual (Rp)" type="number" placeholder="Contoh: 25000" required />
     </div>
-    <div class="col-md-6">
+    <div class="col-md-4">
       <x-input name="stock" label="Stok Porsi Harian" type="number" placeholder="Contoh: 30" required />
     </div>
   </div>

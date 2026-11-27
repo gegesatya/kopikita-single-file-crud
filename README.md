@@ -7,7 +7,7 @@ Project contoh pembelajaran **Pemrograman Berbasis Framework** untuk membangun *
 - **9 Komponen Blade Inti**: `alert`, `button`, `input`, `select`, `textarea`, `table`, `modal`, `form-modal`, `delete-modal`.
 - **1 Modal Dinamis per Modul**: form Tambah dan Edit cukup ditulis **satu kali** di `index.blade.php`.
 - **Validasi Murni Server-Side Laravel** via `fetch` (HTTP 422 JSON) tanpa menutup modal dan tanpa balon validasi HTML5.
-- **2 Modul Berelasi**: Cabang Outlet (`outlets`) dan Daftar Menu (`menus`) lengkap dengan pencarian, filter ganda, dan modal Detail.
+- **3 Modul Berelasi**: Cabang Outlet (`outlets`), Pemasok Bahan (`suppliers`), dan Daftar Menu (`menus`) lengkap dengan pencarian, filter ganda, dan modal Detail.
 - **Siap Dipakai sebagai Boilerplate**: Panduan penggunaan komponen dan *copy-paste template* untuk menambah modul baru tersedia di [**COMPONENTS.md**](./COMPONENTS.md).
 
 ## Cara Menjalankan
