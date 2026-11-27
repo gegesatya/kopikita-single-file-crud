@@ -11,11 +11,17 @@ Project contoh pembelajaran **Pemrograman Berbasis Framework** untuk membangun *
 - **Siap Dipakai sebagai Boilerplate**: Panduan penggunaan komponen dan *copy-paste template* untuk menambah modul baru tersedia di [**COMPONENTS.md**](./COMPONENTS.md).
 
 ## Cara Menjalankan
-1. Salin `.env.example` menjadi `.env`, sesuaikan konfigurasi MySQL (`DB_DATABASE=single_file_crud`), lalu jalankan:
+1. *(Jika membuat dari Laravel kosong)* Pasang aset Sneat ke `public/assets` secara manual (ekstrak ZIP) atau langsung dari GitHub:
+   ```powershell
+   git clone --depth 1 https://github.com/themeselection/sneat-bootstrap-html-admin-template-free.git temp-sneat
+   Copy-Item temp-sneat\assets public\assets -Recurse -Force
+   Remove-Item temp-sneat -Recurse -Force
+   ```
+2. Salin `.env.example` menjadi `.env`, sesuaikan konfigurasi MySQL (`DB_DATABASE=single_file_crud`), lalu jalankan:
    ```bash
    composer install
    php artisan key:generate
    php artisan migrate --seed
    php artisan serve
    ```
-2. Buka `http://127.0.0.1:8000` di browser.
+3. Buka `http://127.0.0.1:8000` di browser.
