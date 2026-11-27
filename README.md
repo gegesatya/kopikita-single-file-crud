@@ -8,6 +8,7 @@ Project contoh pembelajaran **Pemrograman Berbasis Framework** untuk membangun *
 - **1 Modal Dinamis per Modul**: form Tambah dan Edit cukup ditulis **satu kali** di `index.blade.php`.
 - **Validasi Murni Server-Side Laravel** via `fetch` (HTTP 422 JSON) tanpa menutup modal dan tanpa balon validasi HTML5.
 - **2 Modul Berelasi**: Cabang Outlet (`outlets`) dan Daftar Menu (`menus`) lengkap dengan pencarian, filter ganda, dan modal Detail.
+- **Siap Dipakai sebagai Boilerplate**: Panduan penggunaan komponen dan *copy-paste template* untuk menambah modul baru tersedia di [**COMPONENTS.md**](./COMPONENTS.md).
 
 ## Cara Menjalankan
 1. Salin `.env.example` menjadi `.env`, sesuaikan konfigurasi MySQL (`DB_DATABASE=single_file_crud`), lalu jalankan:
