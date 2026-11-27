@@ -1,10 +1,10 @@
 # Panduan Penggunaan Komponen & Boilerplate Modul Baru (KopiKita)
 
-Project ini dirancang sebagai **boilerplate Single-File CRUD** lengkap dengan **Autentikasi & Manajemen Pengguna** di atas template **Sneat Bootstrap 5**. Seluruh komponen di `resources/views/components/` dan script pengendali di `resources/views/layouts/crud-scripts.blade.php` bersifat umum sehingga dapat langsung dipakai ulang untuk menambahkan modul baru tanpa membuat file `create.blade.php`, `edit.blade.php`, maupun `show.blade.php`.
+Project ini dirancang sebagai **boilerplate Single-File CRUD** lengkap dengan **Autentikasi & Upload Gambar (Live Preview + Thumbnail)** di atas template **Sneat Bootstrap 5**. Seluruh komponen di `resources/views/components/` dan script pengendali di `resources/views/layouts/crud-scripts.blade.php` bersifat umum sehingga dapat langsung dipakai ulang untuk menambahkan modul baru tanpa membuat file `create.blade.php`, `edit.blade.php`, maupun `show.blade.php`.
 
 ---
 
-## Daftar 9 Komponen Blade
+## Daftar 11 Komponen Blade
 
 | Komponen | Lokasi File | Fungsi Singkat |
 | :--- | :--- | :--- |
@@ -13,18 +13,23 @@ Project ini dirancang sebagai **boilerplate Single-File CRUD** lengkap dengan **
 | `<x-input>` | `resources/views/components/input.blade.php` | Input form lengkap dengan label, tanda wajib `*`, teks bantuan, dan wadah `.invalid-feedback` |
 | `<x-select>` | `resources/views/components/select.blade.php` | Dropdown `<select>` yang menerima koleksi Model Eloquent (`id`/`name`) maupun array asosiatif |
 | `<x-textarea>` | `resources/views/components/textarea.blade.php` | Input teks multi-baris lengkap dengan label dan wadah `.invalid-feedback` |
+| `<x-image-upload>` | `resources/views/components/image-upload.blade.php` | Input file gambar lengkap dengan kotak **live preview**, foto lama saat Edit, dan centang hapus foto |
+| `<x-thumbnail>` | `resources/views/components/thumbnail.blade.php` | Thumbnail gambar seragam (`sm`, `md`, `lg`) dengan ikon *fallback* otomatis jika foto kosong |
 | `<x-table>` | `resources/views/components/table.blade.php` | Kartu tabel responsif dengan baris kosong otomatis (`empty`) dan *pagination* Bootstrap 5 |
 | `<x-modal>` | `resources/views/components/modal.blade.php` | Modal dasar untuk keperluan umum (misalnya modal Detail *read-only*) |
-| `<x-form-modal>` | `resources/views/components/form-modal.blade.php` | Satu modal form dinamis (`<form class="crud-form" novalidate>`) untuk **Tambah & Edit** |
+| `<x-form-modal>` | `resources/views/components/form-modal.blade.php` | Satu modal form dinamis (`enctype="multipart/form-data"`, `novalidate`) untuk **Tambah & Edit** |
 | `<x-delete-modal>` | `resources/views/components/delete-modal.blade.php` | Satu modal konfirmasi hapus (`DELETE`) untuk seluruh baris di halaman |
 
 ---
 
 ## 1. Referensi Komponen Blade
 
-### A. Komponen Form (`<x-input>`, `<x-select>`, `<x-textarea>`, `<x-button>`)
+### A. Komponen Form (`<x-input>`, `<x-select>`, `<x-textarea>`, `<x-image-upload>`, `<x-button>`)
 
 ```blade
+{{-- Upload foto dengan live preview otomatis --}}
+<x-image-upload name="image" label="Foto Hidangan / Minuman" />
+
 {{-- Input teks / angka / email / kata sandi --}}
 <x-input name="code" label="Kode Menu" placeholder="Contoh: MNU-001" required />
 <x-input name="price" label="Harga Jual (Rp)" type="number" required help="Masukkan angka tanpa titik." />
@@ -49,12 +54,19 @@ Project ini dirancang sebagai **boilerplate Single-File CRUD** lengkap dengan **
 | `<x-input>` | `name`, `label` (`null`), `type` (`'text'`), `value` (`''`), `required` (`false`), `help` (`null`) + atribut HTML lain (`placeholder`, `min`, dll.) |
 | `<x-select>` | `name`, `label` (`null`), `:options` (`[]` — koleksi Model atau array `key => label`), `selected` (`''`), `placeholder` (`'-- Pilih Salah Satu --'`), `required` (`false`), `help` (`null`) |
 | `<x-textarea>` | `name`, `label` (`null`), `rows` (`3`), `value` (`''`), `required` (`false`), `help` (`null`) + atribut HTML lain (`placeholder`, dll.) |
+| `<x-image-upload>` | `name` (`'image'`), `label` (`'Foto / Gambar'`), `accept` (`'image/png,image/jpeg,image/webp'`), `required` (`false`), `help` (`'Format JPG, PNG, atau WEBP (Maks. 2 MB).'`) |
 | `<x-button>` | `type` (`'submit'`), `variant` (`'primary'`), `icon` (`null`, mis. `'bx-plus'`), `size` (`null`, mis. `'sm'`) |
 
 ---
 
-### B. Komponen Tabel & Notifikasi (`<x-table>`, `<x-alert>`)
+### B. Komponen Thumbnail, Tabel, & Notifikasi (`<x-thumbnail>`, `<x-table>`, `<x-alert>`)
 
+- **`<x-thumbnail>`** menampilkan foto proporsional (`object-fit: cover`) atau kotak berikon Boxicons jika `src` bernilai `null`:
+  ```blade
+  {{-- Ukuran sm (38px), md (48px - default), atau lg (96px untuk modal Detail) --}}
+  <x-thumbnail :src="$menu->image_url" :alt="$menu->name" icon="bx-coffee" />
+  <x-thumbnail :src="$menu->image_url" :alt="$menu->name" size="lg" icon="bx-coffee" />
+  ```
 - **`<x-alert>`** sudah dipasang satu kali di `resources/views/layouts/app.blade.php`. Jangan memanggil `<x-alert />` lagi di dalam view modul agar notifikasi tidak tampil ganda.
 - **`<x-table>`** membungkus tabel di dalam `.card`, menampilkan pesan otomatis saat koleksi kosong, dan merender *pagination* jika koleksi berasal dari `paginate()`:
 
@@ -78,6 +90,7 @@ Project ini dirancang sebagai **boilerplate Single-File CRUD** lengkap dengan **
 
 | Komponen | Props & Nilai Default |
 | :--- | :--- |
+| `<x-thumbnail>` | `src` (`null`), `alt` (`'Thumbnail'`), `size` (`'md'` — `'sm'`, `'md'`, `'lg'`), `icon` (`'bx-image'`) |
 | `<x-alert>` | `type` (`'success'`), `dismissible` (`true`), `icon` (`null`) |
 | `<x-table>` | `title` (`null`), `:headers` (`[]`), `:pagination` (`null`), `empty` (`'Belum ada data.'`) |
 
@@ -88,6 +101,7 @@ Project ini dirancang sebagai **boilerplate Single-File CRUD** lengkap dengan **
 ```blade
 {{-- 1. Modal Form Dinamis (Tambah & Edit memakai 1 modal yang sama) --}}
 <x-form-modal id="menuModal" size="lg">
+  <x-image-upload name="image" label="Foto Menu" />
   <x-input name="code" label="Kode Menu" required />
   <x-input name="name" label="Nama Menu" required />
 </x-form-modal>
@@ -109,7 +123,7 @@ Project ini dirancang sebagai **boilerplate Single-File CRUD** lengkap dengan **
 
 ---
 
-## 2. Atribut Pengendali Tombol (`data-crud-*`) & Helper Modal
+## 2. Atribut Pengendali Tombol (`data-crud-*`) & Cara Kerja Preview Gambar
 
 Script `resources/views/layouts/crud-scripts.blade.php` mengendalikan modal secara otomatis berdasarkan atribut `data-*`:
 
@@ -121,7 +135,18 @@ Script `resources/views/layouts/crud-scripts.blade.php` mengendalikan modal seca
 | `data-action` | `"{{ route('items.store') }}"` | `"{{ route('items.update', $item) }}"` |
 | `data-method` | `"POST"` | `"PUT"` |
 | `data-submit` | `"Simpan"` | `"Perbarui"` |
-| `data-values` | *(tidak perlu ditulis — form otomatis dikosongkan)* | `"{{ json_encode($item->only(['col1', 'col2'])) }}"` |
+| `data-values` | *(tidak perlu ditulis — form otomatis dikosongkan)* | `"{{ json_encode(array_merge($item->only(['col1', 'col2']), ['image_url' => $item->image_url])) }}"` |
+
+### Cara Kerja `<x-image-upload>` dengan `data-values`
+1. Pastikan `php artisan storage:link` sudah dijalankan satu kali agar folder `storage/app/public` dapat diakses dari `public/storage`.
+2. Pada Model (contoh `Menu.php`), tambahkan *accessor* `getImageUrlAttribute()`:
+   ```php
+   public function getImageUrlAttribute(): ?string
+   {
+       return $this->image ? asset('storage/' . $this->image) : null;
+   }
+   ```
+3. Sertakan key `<nama_field>_url` (misalnya `'image_url' => $menu->image_url`) di dalam `data-values` pada tombol **Edit**. Saat modal Edit terbuka, foto lama otomatis ditampilkan di kotak preview beserta opsi centang **Hapus foto saat ini** (`name="remove_image"`).
 
 ### Tombol Hapus (`data-crud-delete`)
 | Atribut | Isi |
@@ -132,12 +157,7 @@ Script `resources/views/layouts/crud-scripts.blade.php` mengendalikan modal seca
 | `data-note` | `"Catatan peringatan tambahan..."` *(opsional)* |
 
 ### Elemen Khusus Mode Tertentu (`data-mode-only`) & Query URL
-- **`data-mode-only="edit"`** atau **`data-mode-only="create"`**: Letakkan pada elemen di dalam `<x-form-modal>` yang hanya boleh tampil pada mode tertentu. Contoh pada `users/index.blade.php`:
-  ```blade
-  <div class="alert alert-info py-2 my-3 d-none" data-mode-only="edit">
-    <small>Kosongkan kata sandi jika tidak ingin menggantinya.</small>
-  </div>
-  ```
+- **`data-mode-only="edit"`** atau **`data-mode-only="create"`**: Letakkan pada elemen di dalam `<x-form-modal>` yang hanya boleh tampil pada mode tertentu (misalnya petunjuk kata sandi opsional di `users/index.blade.php`).
 - **Pemicu Otomatis lewat URL**:
   - `?create=1` — membuka modal Tambah secara otomatis (dipakai pada tombol pintasan di Dashboard).
   - `?edit=ID` — membuka modal Edit untuk baris ber-ID tersebut (dipakai pada menu **Profil Saya** di Navbar).

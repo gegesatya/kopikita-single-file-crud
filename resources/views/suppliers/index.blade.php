@@ -19,7 +19,7 @@
 </div>
 
 <x-table
-  title="Daftar Mitra Pemasok &amp; Roastery"
+  title="Daftar Mitra Pemasok & Roastery"
   :headers="['#', 'Nama Pemasok', 'Spesialisasi Bahan', 'Kontak', 'Total Menu', 'Aksi']"
   :pagination="$suppliers"
   empty="Belum ada mitra pemasok terdaftar."

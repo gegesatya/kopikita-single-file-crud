@@ -4,7 +4,7 @@
 ])
 
 <x-modal :id="$id" :size="$size" title="Form">
-  <form method="POST" id="{{ $id }}Form" class="crud-form" novalidate>
+  <form method="POST" id="{{ $id }}Form" class="crud-form" enctype="multipart/form-data" novalidate>
     @csrf
     <input type="hidden" name="_method" value="POST" disabled>
 

@@ -1,21 +1,22 @@
 # KopiKita — Single-File CRUD dari Nol (Sneat & Blade Components)
 
-Project pembelajaran **Pemrograman Berbasis Framework** untuk membangun **Single-File Modal CRUD** lengkap dengan **Autentikasi** secara runtun dari instalasi awal Laravel hingga fitur berjalan penuh pada studi kasus manajemen kafe (**Cabang Outlet**, **Pemasok Bahan**, **Daftar Menu**, dan **Manajemen Pengguna**).
+Project pembelajaran **Pemrograman Berbasis Framework** untuk membangun **Single-File Modal CRUD** lengkap dengan **Autentikasi** dan **Upload Gambar (Live Preview & Thumbnail)** secara runtun dari instalasi awal Laravel hingga fitur berjalan penuh pada studi kasus manajemen kafe (**Cabang Outlet**, **Pemasok Bahan**, **Daftar Menu**, dan **Manajemen Pengguna**).
 
 Project ini juga siap digunakan langsung sebagai **boilerplate** untuk membangun aplikasi CRUD baru di atas template **Sneat Bootstrap 5**.
 
 ## Fitur Utama
 - **Autentikasi Lengkap (Login, Logout, Proteksi Middleware `auth`/`guest`)** dengan halaman login bawaan **Sneat** (`page-auth.css`) dan fitur tampil/sembunyikan kata sandi.
 - **Template Sneat Bootstrap 5** terintegrasi rapi di `resources/views/layouts/` lengkap dengan *dropdown* profil pengguna di navbar.
-- **9 Komponen Blade Inti** (`resources/views/components/`):
-  - Komponen UI & Form: `<x-alert>`, `<x-button>`, `<x-input>`, `<x-select>`, `<x-textarea>`, `<x-table>`
+- **11 Komponen Blade Inti** (`resources/views/components/`):
+  - Komponen UI & Form: `<x-alert>`, `<x-button>`, `<x-input>`, `<x-select>`, `<x-textarea>`, `<x-image-upload>`, `<x-thumbnail>`, `<x-table>`
   - Komponen Modal CRUD: `<x-modal>`, `<x-form-modal>`, `<x-delete-modal>`
+- **Upload Gambar + Live Preview + Thumbnail Otomatis**: memilih foto di dalam modal langsung menampilkan pratinjau gambar secara instan, mendukung ganti/hapus foto lama, serta menampilkan thumbnail rapi dengan ikon *fallback* otomatis jika data belum memiliki foto.
 - **1 Modal Dinamis per Modul**: form Tambah dan Edit cukup ditulis **satu kali** di `index.blade.php` tanpa perlu membuat file `create.blade.php`, `edit.blade.php`, atau `show.blade.php`.
 - **Validasi Murni Server-Side Laravel** via `fetch` (HTTP 422 JSON) — pesan error tampil per kolom di dalam modal tanpa menutup modal dan tanpa balon validasi bawaan browser (`novalidate`).
 - **4 Modul Siap Pakai**:
   - **Cabang Outlet** (`outlets`) — data cabang kafe
   - **Pemasok Bahan** (`suppliers`) — data pemasok bahan baku & roastery
-  - **Daftar Menu** (`menus`) — berelasi ke Outlet & Supplier, dilengkapi pencarian, filter ganda, dan modal Detail
+  - **Daftar Menu** (`menus`) — berelasi ke Outlet & Supplier, dilengkapi upload foto hidangan, thumbnail, pencarian, filter ganda, dan modal Detail
   - **Manajemen Pengguna** (`users`) — kelola akun login via modal (kata sandi opsional saat Edit, proteksi hapus akun sendiri)
 
 ---
@@ -47,8 +48,9 @@ Project ini juga siap digunakan langsung sebagai **boilerplate** untuk membangun
    DB_PASSWORD=
    ```
 
-4. **Jalankan migrasi beserta data awal (seeder), lalu nyalakan server:**
+4. **Hubungkan folder `storage`, jalankan migrasi beserta seeder, lalu nyalakan server:**
    ```bash
+   php artisan storage:link
    php artisan migrate --seed
    php artisan serve
    ```
@@ -74,38 +76,19 @@ Project ini juga siap digunakan langsung sebagai **boilerplate** untuk membangun
 Seluruh halaman CRUD cukup menggunakan kombinasi komponen Blade dan atribut `data-crud-*`:
 
 ```blade
-{{-- Tombol Tambah --}}
-<button type="button" class="btn btn-primary"
-  data-crud-open="#outletModal"
-  data-title="Tambah Cabang Baru"
-  data-action="{{ route('outlets.store') }}"
-  data-method="POST"
-  data-submit="Simpan Cabang">
-  <i class="bx bx-plus me-1"></i> Tambah Cabang
-</button>
+{{-- Thumbnail gambar di baris tabel (otomatis tampil ikon jika foto kosong) --}}
+<x-thumbnail :src="$menu->image_url" :alt="$menu->name" icon="bx-coffee" />
 
-{{-- Tombol Edit di baris tabel --}}
-<button type="button" class="dropdown-item"
-  data-crud-open="#outletModal"
-  data-title="Edit Cabang: {{ $outlet->name }}"
-  data-action="{{ route('outlets.update', $outlet) }}"
-  data-method="PUT"
-  data-submit="Perbarui Cabang"
-  data-values="{{ json_encode($outlet->only(['code', 'name', 'city', 'phone', 'address'])) }}">
-  <i class="bx bx-edit-alt me-1 text-warning"></i> Edit
-</button>
-
-{{-- Satu Form Modal untuk Tambah & Edit --}}
-<x-form-modal id="outletModal">
-  <x-input name="code" label="Kode Cabang" required />
-  <x-input name="name" label="Nama Cabang" required />
-  <x-input name="city" label="Kota" required />
-  <x-input name="phone" label="Telepon" />
-  <x-textarea name="address" label="Alamat Lengkap" required />
+{{-- Satu Form Modal untuk Tambah & Edit (mendukung teks, select, dan upload foto) --}}
+<x-form-modal id="menuModal" size="lg">
+  <x-image-upload name="image" label="Foto Hidangan / Minuman" />
+  <x-input name="code" label="Kode Menu" required />
+  <x-input name="name" label="Nama Hidangan" required />
+  <x-select name="outlet_id" label="Cabang Outlet" :options="$outlets" required />
 </x-form-modal>
 
 {{-- Satu Modal Konfirmasi Hapus --}}
-<x-delete-modal id="deleteModal" title="Hapus Cabang" />
+<x-delete-modal id="deleteModal" title="Hapus Menu" />
 ```
 
-Dokumentasi lengkap seluruh **9 komponen**, daftar *props*, atribut pengendali `data-crud-*`, serta **template copy-paste 4 langkah menambah modul baru** tersedia di [**COMPONENTS.md**](./COMPONENTS.md).
+Dokumentasi lengkap seluruh **11 komponen**, daftar *props*, cara kerja upload & preview gambar, atribut pengendali `data-crud-*`, serta **template copy-paste 4 langkah menambah modul baru** tersedia di [**COMPONENTS.md**](./COMPONENTS.md).

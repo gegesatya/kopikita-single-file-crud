@@ -64,26 +64,36 @@
 </div>
 
 <x-table
-  title="Daftar Hidangan &amp; Minuman"
+  title="Daftar Hidangan & Minuman"
   :headers="['#', 'Hidangan', 'Jenis', 'Harga Jual', 'Stok Porsi', 'Aksi']"
   :pagination="$menus"
   empty="Belum ada menu yang sesuai filter."
 >
   @foreach($menus as $index => $menu)
     @php
-      $menuValues = json_encode($menu->only(['outlet_id', 'supplier_id', 'code', 'name', 'type', 'price', 'stock', 'description']));
+      $menuValues = json_encode(array_merge(
+        $menu->only(['outlet_id', 'supplier_id', 'code', 'name', 'type', 'price', 'stock', 'description']),
+        ['image_url' => $menu->image_url]
+      ));
     @endphp
     <tr>
       <td style="width: 50px;">{{ $menus->firstItem() + $index }}</td>
       <td>
-        <strong>
-          <a href="javascript:void(0)" class="text-body" data-bs-toggle="modal" data-bs-target="#detailModal-{{ $menu->id }}">
-            {{ $menu->name }}
+        <div class="d-flex align-items-center gap-3">
+          <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#detailModal-{{ $menu->id }}">
+            <x-thumbnail :src="$menu->image_url" :alt="$menu->name" icon="bx-coffee" />
           </a>
-        </strong>
-        <div class="text-muted small mt-1">
-          <span><i class="bx bx-store me-1"></i>{{ $menu->outlet->name }}</span>
-          <span class="ms-2">&bull; {{ $menu->code }}</span>
+          <div>
+            <strong>
+              <a href="javascript:void(0)" class="text-body" data-bs-toggle="modal" data-bs-target="#detailModal-{{ $menu->id }}">
+                {{ $menu->name }}
+              </a>
+            </strong>
+            <div class="text-muted small mt-1">
+              <span><i class="bx bx-store me-1"></i>{{ $menu->outlet->name }}</span>
+              <span class="ms-2">&bull; {{ $menu->code }}</span>
+            </div>
+          </div>
         </div>
       </td>
       <td><span class="badge bg-label-primary">{{ $menu->type }}</span></td>
@@ -127,10 +137,15 @@
 
         {{-- Modal Detail Menu --}}
         <x-modal id="detailModal-{{ $menu->id }}" title="Detail Informasi Menu" size="lg">
-          <h4 class="text-primary mb-2">{{ $menu->name }}</h4>
-          <p class="text-muted mb-4">
-            Kode <strong>{{ $menu->code }}</strong> &bull; Tersedia di <strong>{{ $menu->outlet->name }} ({{ $menu->outlet->city }})</strong>
-          </p>
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <x-thumbnail :src="$menu->image_url" :alt="$menu->name" size="lg" icon="bx-coffee" />
+            <div>
+              <h4 class="text-primary mb-1">{{ $menu->name }}</h4>
+              <p class="text-muted mb-0">
+                Kode <strong>{{ $menu->code }}</strong> &bull; Tersedia di <strong>{{ $menu->outlet->name }} ({{ $menu->outlet->city }})</strong>
+              </p>
+            </div>
+          </div>
 
           <div class="row g-3 mb-4">
             <div class="col-sm-6">
@@ -182,6 +197,8 @@
 
 {{-- Satu form modal untuk Tambah & Edit --}}
 <x-form-modal id="menuModal" size="lg">
+  <x-image-upload name="image" label="Foto Hidangan / Minuman" />
+
   <div class="row">
     <div class="col-md-4">
       <x-input name="code" label="Kode Menu" placeholder="Contoh: MNU-009" required />
@@ -212,7 +229,7 @@
     </div>
   </div>
 
-  <x-textarea name="description" label="Komposisi &amp; Catatan Rasa" placeholder="Deskripsi bahan atau profil rasa..." />
+  <x-textarea name="description" label="Komposisi & Catatan Rasa" placeholder="Deskripsi bahan atau profil rasa..." />
 </x-form-modal>
 
 <x-delete-modal id="deleteModal" title="Hapus Menu" />

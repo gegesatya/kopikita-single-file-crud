@@ -8,6 +8,39 @@
       });
     };
 
+    const setImagePreview = function (wrap, url, hasStoredImage) {
+      const img = wrap.querySelector('.crud-image-preview');
+      const placeholder = wrap.querySelector('.crud-image-placeholder');
+      const removeWrap = wrap.querySelector('.crud-image-remove-wrap');
+      const removeCheck = wrap.querySelector('.crud-image-remove');
+
+      if (removeCheck) removeCheck.checked = false;
+      img.classList.remove('opacity-25');
+
+      if (url) {
+        img.src = url;
+        img.classList.remove('d-none');
+        placeholder.classList.add('d-none');
+      } else {
+        img.removeAttribute('src');
+        img.classList.add('d-none');
+        placeholder.classList.remove('d-none');
+      }
+
+      if (removeWrap) {
+        removeWrap.classList.toggle('d-none', !hasStoredImage);
+      }
+      wrap.dataset.storedUrl = hasStoredImage && url ? url : '';
+    };
+
+    const resetImageUploads = function (scope) {
+      scope.querySelectorAll('.crud-image-upload').forEach(function (wrap) {
+        const fileInput = wrap.querySelector('.crud-image-input');
+        if (fileInput) fileInput.value = '';
+        setImagePreview(wrap, '', false);
+      });
+    };
+
     const showModal = function (modalEl) {
       const opened = document.querySelectorAll('.modal.show');
       if (opened.length) {
@@ -33,6 +66,7 @@
 
         form.reset();
         clearErrors(form);
+        resetImageUploads(form);
         form.setAttribute('action', openBtn.dataset.action);
 
         const methodInput = form.querySelector('input[name="_method"]');
@@ -49,7 +83,16 @@
 
         Object.keys(values).forEach(function (name) {
           const field = form.querySelector('[name="' + name + '"]');
-          if (field) field.value = values[name] === null ? '' : values[name];
+          if (field && field.type !== 'file') {
+            field.value = values[name] === null ? '' : values[name];
+          }
+        });
+
+        form.querySelectorAll('.crud-image-upload').forEach(function (wrap) {
+          const urlKey = wrap.dataset.field + '_url';
+          if (values[urlKey]) {
+            setImagePreview(wrap, values[urlKey], true);
+          }
         });
 
         showModal(modalEl);
@@ -67,18 +110,47 @@
       }
     });
 
-    // 2. Bersihkan form dan error setiap modal ditutup
+    // 2. Live preview saat memilih file gambar baru atau mencentang hapus foto
+    document.addEventListener('change', function (e) {
+      if (e.target.matches('.crud-image-input')) {
+        const wrap = e.target.closest('.crud-image-upload');
+        const file = e.target.files && e.target.files[0];
+        const storedUrl = wrap.dataset.storedUrl || '';
+        if (file) {
+          setImagePreview(wrap, URL.createObjectURL(file), Boolean(storedUrl));
+        } else {
+          setImagePreview(wrap, storedUrl, Boolean(storedUrl));
+        }
+      } else if (e.target.matches('.crud-image-remove')) {
+        const wrap = e.target.closest('.crud-image-upload');
+        const img = wrap.querySelector('.crud-image-preview');
+        const fileInput = wrap.querySelector('.crud-image-input');
+        if (e.target.checked) {
+          if (fileInput) fileInput.value = '';
+          if (wrap.dataset.storedUrl) {
+            img.src = wrap.dataset.storedUrl;
+            img.classList.remove('d-none');
+            img.classList.add('opacity-25');
+          }
+        } else {
+          img.classList.remove('opacity-25');
+        }
+      }
+    });
+
+    // 3. Bersihkan form, preview gambar, dan error setiap modal ditutup
     document.querySelectorAll('.modal').forEach(function (modal) {
       modal.addEventListener('hidden.bs.modal', function () {
         const form = this.querySelector('form.crud-form');
         if (form) {
           form.reset();
           clearErrors(form);
+          resetImageUploads(form);
         }
       });
     });
 
-    // 3. Kirim form lewat Fetch agar validasi Laravel tampil tanpa menutup modal
+    // 4. Kirim form lewat Fetch (FormData otomatis menyertakan file gambar)
     document.addEventListener('submit', function (e) {
       const form = e.target;
       if (!form.matches('form.crud-form')) return;
@@ -137,7 +209,7 @@
       });
     });
 
-    // 4. Buka modal otomatis jika ada query ?create=1, ?edit=ID, atau ?detail=ID
+    // 5. Buka modal otomatis jika ada query ?create=1, ?edit=ID, atau ?detail=ID
     const params = new URLSearchParams(window.location.search);
     if (params.has('create')) {
       const btn = document.querySelector('[data-crud-open][data-method="POST"]');

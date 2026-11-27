@@ -102,8 +102,13 @@
   @foreach($recentMenus as $menu)
     <tr>
       <td>
-        <strong>{{ $menu->name }}</strong>
-        <div class="text-muted small">{{ $menu->code }}</div>
+        <div class="d-flex align-items-center gap-3">
+          <x-thumbnail :src="$menu->image_url" :alt="$menu->name" size="sm" icon="bx-coffee" />
+          <div>
+            <strong>{{ $menu->name }}</strong>
+            <div class="text-muted small">{{ $menu->code }}</div>
+          </div>
+        </div>
       </td>
       <td>{{ $menu->outlet->name }}</td>
       <td>{{ $menu->supplier->name }}</td>

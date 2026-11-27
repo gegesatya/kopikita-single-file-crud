@@ -6,6 +6,7 @@ use App\Models\Menu;
 use App\Models\Outlet;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class MenuController extends Controller
@@ -13,14 +14,16 @@ class MenuController extends Controller
     protected function validateMenu(Request $request, ?Menu $menu = null): array
     {
         return $request->validate([
-            'outlet_id'   => 'required|exists:outlets,id',
-            'supplier_id' => 'required|exists:suppliers,id',
-            'code'        => ['required', 'string', 'max:30', Rule::unique('menus', 'code')->ignore($menu?->id)],
-            'name'        => 'required|string|max:255',
-            'type'        => ['required', Rule::in(array_keys(Menu::TYPES))],
-            'price'       => 'required|integer|min:0',
-            'stock'       => 'required|integer|min:0',
-            'description' => 'nullable|string',
+            'outlet_id'    => 'required|exists:outlets,id',
+            'supplier_id'  => 'required|exists:suppliers,id',
+            'code'         => ['required', 'string', 'max:30', Rule::unique('menus', 'code')->ignore($menu?->id)],
+            'name'         => 'required|string|max:255',
+            'type'         => ['required', Rule::in(array_keys(Menu::TYPES))],
+            'price'        => 'required|integer|min:0',
+            'stock'        => 'required|integer|min:0',
+            'image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'remove_image' => 'nullable|boolean',
+            'description'  => 'nullable|string',
         ], [
             'outlet_id.required'   => 'Silakan pilih cabang outlet.',
             'outlet_id.exists'     => 'Cabang outlet yang dipilih tidak valid.',
@@ -34,6 +37,9 @@ class MenuController extends Controller
             'price.min'            => 'Harga jual tidak boleh negatif.',
             'stock.required'       => 'Stok porsi harian wajib diisi.',
             'stock.min'            => 'Stok porsi tidak boleh negatif.',
+            'image.image'          => 'File yang diunggah harus berupa gambar.',
+            'image.mimes'          => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+            'image.max'            => 'Ukuran gambar maksimal 2 MB.',
         ]);
     }
 
@@ -67,19 +73,49 @@ class MenuController extends Controller
 
     public function store(Request $request)
     {
-        Menu::create($this->validateMenu($request));
+        $data = $this->validateMenu($request);
+        unset($data['remove_image']);
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('menus', 'public');
+        }
+
+        Menu::create($data);
+
         return redirect()->route('menus.index')->with('success', 'Menu baru berhasil ditambahkan!');
     }
 
     public function update(Request $request, Menu $menu)
     {
-        $menu->update($this->validateMenu($request, $menu));
+        $data = $this->validateMenu($request, $menu);
+        $removeImage = $request->boolean('remove_image');
+        unset($data['remove_image']);
+
+        if ($request->hasFile('image')) {
+            if ($menu->image && Storage::disk('public')->exists($menu->image)) {
+                Storage::disk('public')->delete($menu->image);
+            }
+            $data['image'] = $request->file('image')->store('menus', 'public');
+        } elseif ($removeImage && $menu->image) {
+            if (Storage::disk('public')->exists($menu->image)) {
+                Storage::disk('public')->delete($menu->image);
+            }
+            $data['image'] = null;
+        }
+
+        $menu->update($data);
+
         return redirect()->route('menus.index')->with('success', 'Data menu berhasil diperbarui!');
     }
 
     public function destroy(Menu $menu)
     {
+        if ($menu->image && Storage::disk('public')->exists($menu->image)) {
+            Storage::disk('public')->delete($menu->image);
+        }
+
         $menu->delete();
+
         return redirect()->route('menus.index')->with('success', 'Menu berhasil dihapus!');
     }
 }

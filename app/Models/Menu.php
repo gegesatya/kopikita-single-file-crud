@@ -23,6 +23,7 @@ class Menu extends Model
         'type',
         'price',
         'stock',
+        'image',
         'description',
     ];
 
@@ -34,5 +35,20 @@ class Menu extends Model
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class);
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        if (!$this->image) {
+            return null;
+        }
+
+        if (str_starts_with($this->image, 'http')) {
+            return $this->image;
+        }
+
+        return is_dir(public_path('storage'))
+            ? asset('storage/' . $this->image)
+            : route('media.show', ['path' => $this->image]);
     }
 }

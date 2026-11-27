@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('type', 50);
             $table->unsignedInteger('price')->default(0);
             $table->unsignedInteger('stock')->default(0);
+            $table->string('image')->nullable();
             $table->text('description')->nullable();
             $table->timestamps();
         });
