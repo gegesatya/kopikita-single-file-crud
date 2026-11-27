@@ -1,6 +1,22 @@
 # Panduan Penggunaan Komponen & Boilerplate Modul Baru (KopiKita)
 
-Project ini dirancang sebagai **boilerplate Single-File CRUD** di atas template **Sneat Bootstrap 5**. Seluruh komponen di `resources/views/components/` dan script `resources/views/layouts/crud-scripts.blade.php` bersifat umum sehingga dapat langsung dipakai untuk menambahkan modul baru tanpa membuat file `create.blade.php`, `edit.blade.php`, maupun `show.blade.php`.
+Project ini dirancang sebagai **boilerplate Single-File CRUD** di atas template **Sneat Bootstrap 5**. Seluruh komponen di `resources/views/components/` dan script pengendali di `resources/views/layouts/crud-scripts.blade.php` bersifat umum sehingga dapat langsung dipakai ulang untuk menambahkan modul baru tanpa membuat file `create.blade.php`, `edit.blade.php`, maupun `show.blade.php`.
+
+---
+
+## Daftar 9 Komponen Blade
+
+| Komponen | Lokasi File | Fungsi Singkat |
+| :--- | :--- | :--- |
+| `<x-alert>` | `resources/views/components/alert.blade.php` | Menampilkan flash message `session('success')` & `session('error')` |
+| `<x-button>` | `resources/views/components/button.blade.php` | Tombol Bootstrap dengan opsi warna (`variant`), ukuran, dan ikon Boxicons |
+| `<x-input>` | `resources/views/components/input.blade.php` | Input form lengkap dengan label, tanda wajib `*`, teks bantuan, dan wadah `.invalid-feedback` |
+| `<x-select>` | `resources/views/components/select.blade.php` | Dropdown `<select>` yang menerima koleksi Model Eloquent (`id`/`name`) maupun array asosiatif |
+| `<x-textarea>` | `resources/views/components/textarea.blade.php` | Input teks multi-baris lengkap dengan label dan wadah `.invalid-feedback` |
+| `<x-table>` | `resources/views/components/table.blade.php` | Kartu tabel responsif dengan baris kosong otomatis (`empty`) dan *pagination* Bootstrap 5 |
+| `<x-modal>` | `resources/views/components/modal.blade.php` | Modal dasar untuk keperluan umum (misalnya modal Detail *read-only*) |
+| `<x-form-modal>` | `resources/views/components/form-modal.blade.php` | Satu modal form dinamis (`<form class="crud-form" novalidate>`) untuk **Tambah & Edit** |
+| `<x-delete-modal>` | `resources/views/components/delete-modal.blade.php` | Satu modal konfirmasi hapus (`DELETE`) untuk seluruh baris di halaman |
 
 ---
 
@@ -13,11 +29,12 @@ Project ini dirancang sebagai **boilerplate Single-File CRUD** di atas template 
 <x-input name="code" label="Kode Menu" placeholder="Contoh: MNU-001" required />
 <x-input name="price" label="Harga Jual (Rp)" type="number" required help="Masukkan angka tanpa titik." />
 
-{{-- Select dari koleksi Model Eloquent (otomatis membaca id & name) --}}
+{{-- Select dari koleksi Model Eloquent (otomatis membaca properti id & name) --}}
 <x-select name="outlet_id" label="Cabang Outlet" :options="$outlets" placeholder="-- Pilih Cabang --" required />
+<x-select name="supplier_id" label="Pemasok Bahan" :options="$suppliers" placeholder="-- Pilih Pemasok --" required />
 
 {{-- Select dari array pilihan statis --}}
-<x-select name="shift" label="Shift Kerja" :options="['Pagi' => 'Pagi', 'Malam' => 'Malam']" required />
+<x-select name="shift" label="Shift Kerja" :options="['Pagi' => 'Pagi', 'Siang' => 'Siang', 'Malam' => 'Malam']" required />
 
 {{-- Textarea --}}
 <x-textarea name="description" label="Catatan" rows="3" placeholder="Opsional..." />
@@ -26,19 +43,19 @@ Project ini dirancang sebagai **boilerplate Single-File CRUD** di atas template 
 <x-button variant="primary" icon="bx-save">Simpan</x-button>
 ```
 
-| Komponen | Props Utama |
+| Komponen | Props & Nilai Default |
 | :--- | :--- |
-| `<x-input>` | `name`, `label`, `type` (`'text'`), `value` (`''`), `required` (`false`), `help` (`null`) |
-| `<x-select>` | `name`, `label`, `:options` (koleksi Model / array), `selected` (`''`), `placeholder`, `required` (`false`) |
-| `<x-textarea>` | `name`, `label`, `rows` (`3`), `value` (`''`), `required` (`false`), `help` (`null`) |
-| `<x-button>` | `type` (`'submit'`), `variant` (`'primary'`), `icon` (`null`), `size` (`null`) |
+| `<x-input>` | `name`, `label` (`null`), `type` (`'text'`), `value` (`''`), `required` (`false`), `help` (`null`) + atribut HTML lain (`placeholder`, `min`, dll.) |
+| `<x-select>` | `name`, `label` (`null`), `:options` (`[]` — koleksi Model atau array `key => label`), `selected` (`''`), `placeholder` (`'-- Pilih --'`), `required` (`false`), `help` (`null`) |
+| `<x-textarea>` | `name`, `label` (`null`), `rows` (`3`), `value` (`''`), `required` (`false`), `help` (`null`) + atribut HTML lain (`placeholder`, dll.) |
+| `<x-button>` | `type` (`'submit'`), `variant` (`'primary'`), `icon` (`null`, mis. `'bx-plus'`), `size` (`null`, mis. `'sm'`) |
 
 ---
 
 ### B. Komponen Tabel & Notifikasi (`<x-table>`, `<x-alert>`)
 
-- **`<x-alert>`** sudah terpasang otomatis di `layouts/app.blade.php` untuk menampilkan `session('success')` dan `session('error')`. Jangan menulis `<x-alert>` lagi di halaman modul agar pesan tidak muncul ganda.
-- **`<x-table>`** otomatis merender kartu tabel responsif, pesan baris kosong (`empty`), dan *pagination* Bootstrap 5:
+- **`<x-alert>`** sudah dipasang satu kali di `resources/views/layouts/app.blade.php`. Jangan memanggil `<x-alert />` lagi di dalam view modul agar notifikasi tidak tampil ganda.
+- **`<x-table>`** membungkus tabel di dalam `.card`, menampilkan pesan otomatis saat koleksi kosong, dan merender *pagination* jika koleksi berasal dari `paginate()`:
 
 ```blade
 <x-table
@@ -58,32 +75,52 @@ Project ini dirancang sebagai **boilerplate Single-File CRUD** di atas template 
 </x-table>
 ```
 
+| Komponen | Props & Nilai Default |
+| :--- | :--- |
+| `<x-alert>` | Tidak memerlukan props — otomatis membaca `session('success')` dan `session('error')` |
+| `<x-table>` | `title` (`null`), `:headers` (`[]`), `:pagination` (`null`), `empty` (`'Belum ada data.'`) |
+
 ---
 
 ### C. Komponen Modal CRUD (`<x-modal>`, `<x-form-modal>`, `<x-delete-modal>`)
 
-1. **`<x-form-modal id="namaModal" size="lg">`**
-   Membungkus satu `<form class="crud-form" novalidate>` untuk **Tambah sekaligus Edit**. Ukuran `size` opsional (`'sm'`, `'lg'`, `'xl'`).
-2. **`<x-delete-modal id="deleteModal" title="Hapus Data" />`**
-   Satu modal konfirmasi hapus untuk seluruh baris pada halaman tersebut.
-3. **`<x-modal id="detailModal-{{ $item->id }}" title="Detail" size="lg">`**
-   Modal biasa untuk menampilkan informasi baca-saja (*read-only*).
+```blade
+{{-- 1. Modal Form Dinamis (Tambah & Edit memakai 1 modal yang sama) --}}
+<x-form-modal id="menuModal" size="lg">
+  <x-input name="code" label="Kode Menu" required />
+  <x-input name="name" label="Nama Menu" required />
+</x-form-modal>
+
+{{-- 2. Modal Konfirmasi Hapus (cukup 1 per halaman) --}}
+<x-delete-modal id="deleteModal" title="Hapus Menu" />
+
+{{-- 3. Modal Umum / Detail Read-Only --}}
+<x-modal id="detailModal-{{ $menu->id }}" title="Detail Menu" size="md">
+  <p class="mb-0">{{ $menu->description }}</p>
+</x-modal>
+```
+
+| Komponen | Props & Nilai Default |
+| :--- | :--- |
+| `<x-modal>` | `id`, `title` (`''`), `size` (`null` — `'sm'`, `'md'`, `'lg'`, `'xl'`) + named slot `$footer` opsional |
+| `<x-form-modal>` | `id`, `title` (`'Form Data'`), `size` (`null`), `submitLabel` (`'Simpan'`) |
+| `<x-delete-modal>` | `id` (`'deleteModal'`), `title` (`'Konfirmasi Hapus'`) |
 
 ---
 
 ## 2. Atribut Pengendali Tombol (`data-crud-*`)
 
-Script `layouts/crud-scripts.blade.php` bekerja berdasarkan atribut HTML pada tombol pemicu:
+Script `resources/views/layouts/crud-scripts.blade.php` mengendalikan modal secara otomatis berdasarkan atribut `data-*` pada tombol pemicu:
 
 ### Tombol Tambah & Tombol Edit (`data-crud-open`)
 | Atribut | Pada Tombol Tambah | Pada Tombol Edit |
 | :--- | :--- | :--- |
-| `data-crud-open` | `"#namaModal"` | `"#namaModal"` *(modal yang sama)* |
+| `data-crud-open` | `"#namaModal"` | `"#namaModal"` *(target modal yang sama)* |
 | `data-title` | `"Tambah Data Baru"` | `"Edit Data: {{ $item->name }}"` |
 | `data-action` | `"{{ route('items.store') }}"` | `"{{ route('items.update', $item) }}"` |
 | `data-method` | `"POST"` | `"PUT"` |
 | `data-submit` | `"Simpan"` | `"Perbarui"` |
-| `data-values` | *(tidak perlu ditulis)* | `"{{ json_encode($item->only(['col1', 'col2'])) }}"` |
+| `data-values` | *(tidak perlu ditulis — form otomatis dikosongkan)* | `"{{ json_encode($item->only(['col1', 'col2'])) }}"` |
 
 ### Tombol Hapus (`data-crud-delete`)
 | Atribut | Isi |
@@ -91,27 +128,28 @@ Script `layouts/crud-scripts.blade.php` bekerja berdasarkan atribut HTML pada to
 | `data-crud-delete` | `"#deleteModal"` |
 | `data-action` | `"{{ route('items.destroy', $item) }}"` |
 | `data-name` | `"{{ $item->name }}"` *(ditampilkan tebal pada kalimat konfirmasi)* |
-| `data-note` | `"Catatan peringatan tambahan..."` *(opsional)* |
+| `data-note` | `"Catatan peringatan tambahan..."` *(opsional, misalnya info relasi ikut terhapus)* |
 
 ---
 
 ## 3. Boilerplate Menambah Modul Baru (Copy-Paste)
 
-Ikuti 4 langkah berikut setiap kali ingin menambahkan fitur CRUD baru (contoh: modul **Barista**):
+Ikuti 4 langkah berikut setiap kali ingin menambahkan modul CRUD baru (contoh: modul **Barista**):
 
 ### Langkah 1 — Model & Migrasi
 ```bash
 php artisan make:model Barista -m
 ```
-Isi `$fillable` pada `app/Models/Barista.php`, lalu jalankan `php artisan migrate`.
+Isi `$fillable` dan relasi pada `app/Models/Barista.php`, lengkapi kolom migrasi, lalu jalankan `php artisan migrate`.
 
 ### Langkah 2 — Daftarkan Route (`routes/web.php`)
 Tambahkan satu baris ke dalam `Route::resources`:
 ```php
 Route::resources([
-    'outlets'  => OutletController::class,
-    'menus'    => MenuController::class,
-    'baristas' => BaristaController::class, // <-- modul baru
+    'outlets'   => OutletController::class,
+    'suppliers' => SupplierController::class,
+    'menus'     => MenuController::class,
+    'baristas'  => BaristaController::class, // <-- modul baru
 ], ['except' => ['create', 'edit', 'show']]);
 ```
 
